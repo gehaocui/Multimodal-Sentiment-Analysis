@@ -1,5 +1,35 @@
 ![Python 3.6](https://img.shields.io/badge/python-3.6-green.svg)
 
+# Multimodal Sentiment Analysis with Modality Contribution Analysis
+
+A multimodal sentiment analysis project based on the Self-MM architecture,
+using text, audio, and visual information for sentiment prediction.
+
+This repository extends the original Self-MM implementation with
+modality-level contribution analysis and visualization.
+
+## Project Overview
+##Original Implementation
+
+This project is based on:
+
+Self-MM: Learning Modality-Specific Representations with Self-Supervised
+Multi-Task Learning for Multimodal Sentiment Analysis (AAAI 2021)
+The model processes three input modalities:
+
+- **Text** — encoded with BERT
+- **Audio** — encoded with LSTM
+- **Visual** — encoded with LSTM
+
+The three representations are fused to generate the final multimodal
+sentiment prediction.
+
+```text
+Text   ── BERT ──┐
+                  │
+Audio  ── LSTM ──┼── Multimodal Fusion ── Sentiment Score
+                  │
+Visual ── LSTM ──┘
 ## SELF-MM
 > Pytorch implementation for codes in [Learning Modality-Specific Representations with Self-Supervised Multi-Task Learning for Multimodal Sentiment Analysis (AAAI2021)](https://arxiv.org/abs/2102.04830). Please see our another repo [MMSA](https://github.com/thuiar/MMSA) for more details, which is a scalable framework for MSA.
 
