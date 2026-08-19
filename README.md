@@ -9,7 +9,7 @@ This repository extends the original Self-MM implementation with
 modality-level contribution analysis and visualization.
 
 ## Project Overview
-##Original Implementation
+## Original Implementation
 
 This project is based on:
 
