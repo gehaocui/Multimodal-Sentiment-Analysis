@@ -29,7 +29,19 @@ class AMIO(nn.Module):
         lastModel = MODEL_MAP[args.modelName]
         self.Model = lastModel(args)
 
-    def forward(self, text_x, audio_x, video_x):
-        if(self.need_model_aligned):
-            text_x, audio_x, video_x = self.alignNet(text_x, audio_x, video_x)
-        return self.Model(text_x, audio_x, video_x)
+    def forward(self,text_x,audio_x,video_x,mask_text=False,mask_audio=False,mask_video=False):
+        if self.need_model_aligned:
+            text_x, audio_x, video_x = self.alignNet(
+                text_x,
+                audio_x,
+                video_x
+            )
+
+        return self.Model(
+            text_x,
+            audio_x,
+            video_x,
+            mask_text=mask_text,
+            mask_audio=mask_audio,
+            mask_video=mask_video
+        )

@@ -51,7 +51,7 @@ class SELF_MM(nn.Module):
         self.post_video_layer_2 = nn.Linear(args.post_video_dim, args.post_video_dim)
         self.post_video_layer_3 = nn.Linear(args.post_video_dim, 1)
 
-    def forward(self, text, audio, video):
+    def forward(self,text,audio,video,mask_text=False,mask_audio=False,mask_video=False):
         audio, audio_lengths = audio
         video, video_lengths = video
 
@@ -65,6 +65,19 @@ class SELF_MM(nn.Module):
         else:
             audio = self.audio_model(audio, audio_lengths)
             video = self.video_model(video, video_lengths)
+        # Modality ablation
+        # Zero out one modality representation before multimodal fusion.
+        # This allows us to measure how much the final prediction changes
+        # when text, audio, or vision is removed.
+
+        if mask_text:
+            text = torch.zeros_like(text)
+
+        if mask_audio:
+            audio = torch.zeros_like(audio)
+
+        if mask_video:
+            video = torch.zeros_like(video)
         
         # fusion
         fusion_h = torch.cat([text, audio, video], dim=-1)

@@ -206,6 +206,10 @@ class SELF_MM():
         y_pred = {'M': [], 'T': [], 'A': [], 'V': []}
         y_true = {'M': [], 'T': [], 'A': [], 'V': []}
         eval_loss = 0.0
+        # Store ablation-based modality contributions
+        text_contributions = []
+        audio_contributions = []
+        vision_contributions = []
         # criterion = nn.L1Loss()
         with torch.no_grad():
             with tqdm(dataloader) as td:
@@ -221,6 +225,49 @@ class SELF_MM():
 
                     labels_m = batch_data['labels']['M'].to(self.args.device).view(-1)
                     outputs = model(text, (audio, audio_lengths), (vision, vision_lengths))
+                    # Modality ablation analysis (TEST only)
+                    if mode == "TEST":
+                        outputs_no_text = model(
+                            text,
+                            (audio, audio_lengths),
+                            (vision, vision_lengths),
+                            mask_text=True
+                        )
+
+                        outputs_no_audio = model(
+                            text,
+                            (audio, audio_lengths),
+                            (vision, vision_lengths),
+                            mask_audio=True
+                        )
+
+                        outputs_no_vision = model(
+                            text,
+                            (audio, audio_lengths),
+                            (vision, vision_lengths),
+                            mask_video=True
+                        )
+
+                        full_score = outputs['M']
+
+                        text_impact = torch.abs(full_score - outputs_no_text['M'])
+                        audio_impact = torch.abs(full_score - outputs_no_audio['M'])
+                        vision_impact = torch.abs(full_score - outputs_no_vision['M'])
+
+                        total_impact = (
+                            text_impact +
+                            audio_impact +
+                            vision_impact +
+                            1e-8
+                        )
+
+                        text_contribution = text_impact / total_impact
+                        audio_contribution = audio_impact / total_impact
+                        vision_contribution = vision_impact / total_impact
+
+                        text_contributions.append(text_contribution.cpu())
+                        audio_contributions.append(audio_contribution.cpu())
+                        vision_contributions.append(vision_contribution.cpu())
                     loss = self.weighted_loss(outputs['M'], labels_m)
                     eval_loss += loss.item()
                     y_pred['M'].append(outputs['M'].cpu())
@@ -231,6 +278,23 @@ class SELF_MM():
         eval_results = self.metrics(pred, true)
         logger.info('M: >> ' + dict_to_str(eval_results))
         eval_results['Loss'] = eval_loss
+
+        if mode == "TEST":
+            text_contribution = torch.cat(text_contributions).mean().item()
+            audio_contribution = torch.cat(audio_contributions).mean().item()
+            vision_contribution = torch.cat(vision_contributions).mean().item()
+
+            eval_results['TextContribution'] = text_contribution
+            eval_results['AudioContribution'] = audio_contribution
+            eval_results['VisionContribution'] = vision_contribution
+
+            logger.info(
+                "Modality Contribution >> "
+                f"Text: {text_contribution * 100:.2f}% | "
+                f"Audio: {audio_contribution * 100:.2f}% | "
+                f"Vision: {vision_contribution * 100:.2f}%"
+            )
+
         return eval_results
     
     def weighted_loss(self, y_pred, y_true, indexes=None, mode='fusion'):
