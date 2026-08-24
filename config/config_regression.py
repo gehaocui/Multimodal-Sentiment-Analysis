@@ -27,7 +27,10 @@ class ConfigRegression():
                             ))
     
     def __datasetCommonParams(self):
-        root_dataset_dir = '/home/sharing/disk3/dataset/multimodal-sentiment-dataset/StandardDatasets'
+        root_dataset_dir = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            'datasets'
+        )
         tmp = {
             'mosi':{
                 'aligned': {
@@ -41,8 +44,7 @@ class ConfigRegression():
                     'KeyEval': 'Loss' 
                 },
                 'unaligned': {
-                    'dataPath': os.path.join(root_dataset_dir, 'MOSI/Processed/unaligned_50.pkl'),
-                    'seq_lens': (50, 50, 50),
+                    'dataPath': os.path.join(root_dataset_dir, 'MOSI/unaligned_50.pkl'),                    'seq_lens': (50, 50, 50),
                     # (text, audio, video)
                     'feature_dims': (768, 5, 20),
                     'train_samples': 1284,
